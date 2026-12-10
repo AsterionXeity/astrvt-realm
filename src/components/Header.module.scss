@@ -2,12 +2,11 @@
 
 .headerContainer {
     top: 0;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     background: var(--neutral-alpha-weak);
-    transition: all 0.2s ease;
-    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    border-bottom: 1px solid var(--neutral-alpha-weak);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .mobileOverlay {
@@ -18,9 +17,10 @@
     bottom: 0;
     padding-top: 5.5rem !important; /* Push menu content below sticky header */
     background: var(--page-background);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     z-index: 99;
     animation: slideDown 0.25s ease-out forwards;
 }

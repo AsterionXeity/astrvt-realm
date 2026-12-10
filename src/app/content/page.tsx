@@ -10,7 +10,6 @@ import {
   Flex,
   Avatar,
   Button,
-  RevealFx,
   Grid,
   Meta,
 } from "@once-ui-system/core";
@@ -22,18 +21,34 @@ import {
   getUploadsPlaylistId,
   decodeHtmlEntities,
 } from "@/lib/social";
-import { TwitchEmbed, YouTubeEmbed, ShortsCarousel, MarkContentSeen, ScrollReveal } from "@/components";
+import {
+  TwitchEmbed,
+  YouTubeEmbed,
+  ShortsCarousel,
+  MarkContentSeen,
+  ScrollReveal,
+} from "@/components";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 60; // Cache for 60 seconds
 
 export async function generateMetadata() {
   const [twitchStatus, youtubeLiveStatus] = await Promise.all([
-    getTwitchLiveStatus("asterionvt").catch(() => ({ isLive: false, title: undefined as string | undefined })),
-    getYouTubeLiveStatus("AsterionVT").catch(() => ({ isLive: false, title: undefined as string | undefined })),
+    getTwitchLiveStatus("asterionvt").catch(() => ({
+      isLive: false,
+      title: undefined as string | undefined,
+    })),
+    getYouTubeLiveStatus("AsterionVT").catch(() => ({
+      isLive: false,
+      title: undefined as string | undefined,
+    })),
   ]);
   const isLive = Boolean(twitchStatus?.isLive || youtubeLiveStatus?.isLive);
-  const livePlatform = twitchStatus?.isLive ? "Twitch" : youtubeLiveStatus?.isLive ? "YouTube" : null;
+  const livePlatform = twitchStatus?.isLive
+    ? "Twitch"
+    : youtubeLiveStatus?.isLive
+      ? "YouTube"
+      : null;
   const liveTitle = twitchStatus?.isLive ? twitchStatus.title : youtubeLiveStatus?.title;
 
   const title = isLive
@@ -105,8 +120,6 @@ interface YouTubeData {
   videos: YouTubeMedia[];
 }
 
-
-
 function parseISO8601Duration(duration: string): number {
   const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
   if (!match) return 0;
@@ -116,14 +129,14 @@ function parseISO8601Duration(duration: string): number {
   return hours * 3600 + minutes * 60 + seconds;
 }
 
-
-
 // Fallback YouTube RSS parser (works without API key)
-async function getYouTubeFromRss(channelId = "UCUCNgIlApBB0eCZ34LSskyw"): Promise<{ shorts: YouTubeMedia[]; videos: YouTubeMedia[] }> {
+async function getYouTubeFromRss(
+  channelId = "UCUCNgIlApBB0eCZ34LSskyw",
+): Promise<{ shorts: YouTubeMedia[]; videos: YouTubeMedia[] }> {
   try {
     const feedRes = await fetch(
       `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-      { next: { revalidate: 300 } }
+      { next: { revalidate: 300 } },
     );
     if (!feedRes.ok) return { shorts: [], videos: [] };
     const xml = await feedRes.text();
@@ -150,9 +163,7 @@ async function getYouTubeFromRss(channelId = "UCUCNgIlApBB0eCZ34LSskyw"): Promis
       mediaList.push({
         id,
         title,
-        thumbnail:
-          thumbMatch?.[1] ||
-          `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+        thumbnail: thumbMatch?.[1] || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
         publishedAt: publishedMatch?.[1] || new Date().toISOString(),
         isShort,
       });
@@ -177,7 +188,7 @@ async function getYouTubeContent(handle: string, apiKey?: string): Promise<YouTu
       // 1. Fetch latest 30 uploads (1 unit)
       const playlistRes = await fetch(
         `https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${getUploadsPlaylistId(channelId)}&maxResults=30&key=${apiKey}`,
-        { next: { revalidate: 300 } }
+        { next: { revalidate: 300 } },
       );
       if (playlistRes.ok) {
         const playlistData = await playlistRes.json();
@@ -192,7 +203,7 @@ async function getYouTubeContent(handle: string, apiKey?: string): Promise<YouTu
         if (videoIds.length > 0) {
           const videosRes = await fetch(
             `https://youtube.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${videoIds.join(",")}&key=${apiKey}`,
-            { next: { revalidate: 300 } }
+            { next: { revalidate: 300 } },
           );
           if (videosRes.ok) {
             const videosData = await videosRes.json();
@@ -201,13 +212,14 @@ async function getYouTubeContent(handle: string, apiKey?: string): Promise<YouTu
         }
 
         const detailMap = new Map<string, VideoDetail>(
-          videosDetails.filter((v) => v.id).map((v) => [v.id as string, v])
+          videosDetails.filter((v) => v.id).map((v) => [v.id as string, v]),
         );
 
         const mediaList = items
           // Live/upcoming broadcasts are shown in the YouTube card, not the uploads grid
           .filter((item: PlaylistItem) => {
-            const state = detailMap.get(item.snippet?.resourceId?.videoId || "")?.snippet?.liveBroadcastContent;
+            const state = detailMap.get(item.snippet?.resourceId?.videoId || "")?.snippet
+              ?.liveBroadcastContent;
             return state !== "live" && state !== "upcoming";
           })
           .map((item: PlaylistItem) => {
@@ -276,16 +288,21 @@ export default async function Content() {
               paddingX="16"
               gap="12"
               style={{
-                background: "rgba(145, 70, 255, 0.2)",
+                background: "rgba(145, 70, 255, 0.24)",
                 border: "1px solid rgba(145, 70, 255, 0.35)",
-                backdropFilter: "blur(20px)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
                 boxShadow: "0 0 15px rgba(145, 70, 255, 0.2)",
                 maxWidth: "100%",
               }}
               className="twitch-live-pill"
             >
               <Row gap="8" vertical="center">
-                <Badge background="danger-alpha-strong" onBackground="danger-strong" style={{ borderRadius: "9999px" }}>
+                <Badge
+                  background="danger-alpha-strong"
+                  onBackground="danger-strong"
+                  style={{ borderRadius: "9999px" }}
+                >
                   LIVE
                 </Badge>
                 <Text weight="strong" style={{ color: "#a970ff" }}>
@@ -313,10 +330,7 @@ export default async function Content() {
       {/* Floating YouTube Live Widget */}
       {youtubeLive.isLive && (
         <ScrollReveal translateY="8" fillWidth>
-          <SmartLink
-            href={youtubeLiveUrl}
-            style={{ textDecoration: "none", marginBottom: "-8px" }}
-          >
+          <SmartLink href={youtubeLiveUrl} style={{ textDecoration: "none", marginBottom: "-8px" }}>
             <Row
               vertical="center"
               radius="full"
@@ -324,16 +338,21 @@ export default async function Content() {
               paddingX="16"
               gap="12"
               style={{
-                background: "rgba(255, 48, 64, 0.18)",
+                background: "rgba(255, 48, 64, 0.22)",
                 border: "1px solid rgba(255, 48, 64, 0.35)",
-                backdropFilter: "blur(20px)",
+                backdropFilter: "blur(10px)",
+                WebkitBackdropFilter: "blur(10px)",
                 boxShadow: "0 0 15px rgba(255, 48, 64, 0.2)",
                 maxWidth: "100%",
               }}
               className="youtube-live-pill"
             >
               <Row gap="8" vertical="center">
-                <Badge background="danger-alpha-strong" onBackground="danger-strong" style={{ borderRadius: "9999px" }}>
+                <Badge
+                  background="danger-alpha-strong"
+                  onBackground="danger-strong"
+                  style={{ borderRadius: "9999px" }}
+                >
                   LIVE
                 </Badge>
                 <Text weight="strong" style={{ color: "#ff6b78" }}>
@@ -370,12 +389,7 @@ export default async function Content() {
 
       {/* Live Indicators Section */}
       <ScrollReveal translateY="12" fillWidth>
-        <Grid
-          columns="2"
-          s={{ columns: "1" }}
-          gap="16"
-          fillWidth
-        >
+        <Grid columns="2" s={{ columns: "1" }} gap="16" fillWidth>
           {/* Twitch Card */}
           <Column
             className="material-card"
@@ -385,8 +399,8 @@ export default async function Content() {
             padding="24"
             gap="16"
             style={{
-              transition: "all 0.25s ease",
-              gridColumn: twitchStatus.isLive ? "1 / -1" : undefined
+              transition: "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
+              gridColumn: twitchStatus.isLive ? "1 / -1" : undefined,
             }}
           >
             <Row vertical="center" gap="16" fillWidth>
@@ -400,7 +414,11 @@ export default async function Content() {
                 </Text>
               </Column>
               {twitchStatus.isLive ? (
-                <Badge background="danger-alpha-strong" onBackground="danger-strong" style={{ animation: "pulse 2s infinite" }}>
+                <Badge
+                  background="danger-alpha-strong"
+                  onBackground="danger-strong"
+                  style={{ animation: "pulse 2s infinite" }}
+                >
                   LIVE
                 </Badge>
               ) : (
@@ -412,7 +430,16 @@ export default async function Content() {
 
             {twitchStatus.isLive && (
               <Column gap="12" fillWidth borderTop="neutral-alpha-weak" paddingTop="16">
-                <Text variant="body-default-s" weight="strong" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                <Text
+                  variant="body-default-s"
+                  weight="strong"
+                  style={{
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
                   {twitchStatus.title}
                 </Text>
                 <Text variant="body-default-xs" onBackground="neutral-weak" paddingBottom="4">
@@ -443,8 +470,8 @@ export default async function Content() {
             padding="24"
             gap="16"
             style={{
-              transition: "all 0.25s ease",
-              gridColumn: youtubeLive.isLive ? "1 / -1" : undefined
+              transition: "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
+              gridColumn: youtubeLive.isLive ? "1 / -1" : undefined,
             }}
           >
             <Row vertical="center" gap="16" fillWidth>
@@ -458,7 +485,11 @@ export default async function Content() {
                 </Text>
               </Column>
               {youtubeLive.isLive ? (
-                <Badge background="danger-alpha-strong" onBackground="danger-strong" style={{ animation: "pulse 2s infinite" }}>
+                <Badge
+                  background="danger-alpha-strong"
+                  onBackground="danger-strong"
+                  style={{ animation: "pulse 2s infinite" }}
+                >
                   LIVE
                 </Badge>
               ) : (
@@ -470,7 +501,16 @@ export default async function Content() {
 
             {youtubeLive.isLive && (
               <Column gap="12" fillWidth borderTop="neutral-alpha-weak" paddingTop="16">
-                <Text variant="body-default-s" weight="strong" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                <Text
+                  variant="body-default-s"
+                  weight="strong"
+                  style={{
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
                   {youtubeLive.title}
                 </Text>
                 <Text variant="body-default-xs" onBackground="neutral-weak" paddingBottom="4">
@@ -506,31 +546,15 @@ export default async function Content() {
           Latest Videos
         </Heading>
         {youtubeData.videos.length > 0 ? (
-          <Grid
-            columns="3"
-            m={{ columns: "2" }}
-            s={{ columns: "1" }}
-            gap="8"
-            fillWidth
-          >
+          <Grid columns="3" m={{ columns: "2" }} s={{ columns: "1" }} gap="8" fillWidth>
             {youtubeData.videos.map((video: YouTubeMedia) => (
               <ScrollReveal key={video.id} translateY="12" fillWidth>
                 <SmartLink
                   href={`https://www.youtube.com/watch?v=${video.id}`}
                   style={{ textDecoration: "none", width: "100%" }}
                 >
-                  <Column
-                    className="material-card"
-                    radius="l"
-                    overflow="hidden"
-                    fillWidth
-                  >
-                    <Media
-                      src={video.thumbnail}
-                      alt={video.title}
-                      aspectRatio="16/9"
-                      fillWidth
-                    />
+                  <Column className="material-card" radius="l" overflow="hidden" fillWidth>
+                    <Media src={video.thumbnail} alt={video.title} aspectRatio="16/9" fillWidth />
                     <Column padding="16" gap="12" fillWidth>
                       <Text
                         variant="body-default-m"
@@ -565,7 +589,14 @@ export default async function Content() {
             ))}
           </Grid>
         ) : (
-          <Row padding="24" horizontal="center" border="neutral-alpha-weak" radius="m" background="page" fillWidth>
+          <Row
+            padding="24"
+            horizontal="center"
+            border="neutral-alpha-weak"
+            radius="m"
+            background="page"
+            fillWidth
+          >
             <Text variant="body-default-s" onBackground="neutral-weak">
               No videos found. Check back later!
             </Text>
@@ -584,7 +615,14 @@ export default async function Content() {
           {youtubeData.shorts.length > 0 ? (
             <ShortsCarousel shorts={youtubeData.shorts} />
           ) : (
-            <Row padding="24" horizontal="center" border="neutral-alpha-weak" radius="m" background="page" fillWidth>
+            <Row
+              padding="24"
+              horizontal="center"
+              border="neutral-alpha-weak"
+              radius="m"
+              background="page"
+              fillWidth
+            >
               <Text variant="body-default-s" onBackground="neutral-weak">
                 No shorts found. Check back later!
               </Text>

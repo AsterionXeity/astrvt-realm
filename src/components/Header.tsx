@@ -3,7 +3,17 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Fade, Flex, Line, Row, ToggleButton, IconButton, SmartLink, Text, Button, Column } from "@once-ui-system/core";
+import {
+  Flex,
+  Line,
+  Row,
+  ToggleButton,
+  IconButton,
+  SmartLink,
+  Text,
+  Button,
+  Column,
+} from "@once-ui-system/core";
 
 import { routes, display, person, about, blog, work, gallery, social, sameAs } from "@/resources";
 import { ThemeToggle } from "./ThemeToggle";
@@ -56,7 +66,6 @@ export const Header = () => {
 
   return (
     <>
-      <Fade s={{ hide: true }} fillWidth position="fixed" height="80" zIndex={9} />
       <Row
         fitHeight
         className={styles.headerContainer}
@@ -101,7 +110,11 @@ export const Header = () => {
                 {display.time && (
                   <>
                     <Line background="neutral-alpha-medium" vert maxHeight="16" />
-                    <Row className={styles.timeWrapper} textVariant="body-default-s" onBackground="neutral-weak">
+                    <Row
+                      className={styles.timeWrapper}
+                      textVariant="body-default-s"
+                      onBackground="neutral-weak"
+                    >
                       <TimeDisplay timeZone={person.location} />
                     </Row>
                   </>
@@ -111,7 +124,13 @@ export const Header = () => {
           </Flex>
 
           {/* Center Section (Desktop): Nav links */}
-          <Row s={{ hide: true }} gap="8" vertical="center" textVariant="body-default-s" suppressHydrationWarning>
+          <Row
+            s={{ hide: true }}
+            gap="8"
+            vertical="center"
+            textVariant="body-default-s"
+            suppressHydrationWarning
+          >
             {routes["/about"] && (
               <ToggleButton
                 href="/about"
@@ -139,7 +158,15 @@ export const Header = () => {
           </Row>
 
           {/* Right Section (Desktop): Socials */}
-          <Row s={{ hide: true }} gap="12" vertical="center" textVariant="body-default-s" flex={1} horizontal="end" suppressHydrationWarning>
+          <Row
+            s={{ hide: true }}
+            gap="12"
+            vertical="center"
+            textVariant="body-default-s"
+            flex={1}
+            horizontal="end"
+            suppressHydrationWarning
+          >
             {display.themeSwitcher && (
               <>
                 <ThemeToggle />

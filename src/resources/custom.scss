@@ -94,24 +94,36 @@
   border-color: var(--brand-alpha-medium) !important;
 }
 
-/* Pulse animation for the Live Stream Badge */
+/* Standard scrollbar styling for Firefox / Zen alongside WebKit */
+html,
+body {
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.scrollbar-minimal {
+  scrollbar-width: thin;
+  scrollbar-color: var(--neutral-alpha-medium) transparent;
+}
+
+/* Pulse animation for the Live Stream Badge (transform-only for compositor) */
 @keyframes pulse {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    opacity: 1;
   }
   70% {
     transform: scale(1.05);
-    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+    opacity: 0.85;
   }
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    opacity: 1;
   }
 }
 
 /* Floating Twitch Live Pill widget styling */
-.twitch-live-pill {
+.twitch-live-pill,
+.youtube-live-pill {
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
@@ -121,59 +133,10 @@
   border-color: rgba(145, 70, 255, 0.6) !important;
 }
 
-/* Home Page Mesh Background Container */
-.home-mesh-bg-container {
-  position: fixed;
-  top: -40px; /* Over-expand slightly to prevent gaps during translation */
-  left: -40px;
-  right: -40px;
-  bottom: -40px;
-  z-index: -1;
-  pointer-events: none;
-  transition: opacity 0.5s ease, transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
-
-  // Masking effect that follows the cursor:
-  // Concentrates visibility around the cursor position with a radial falloff
-  mask-image: radial-gradient(
-    circle 350px at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.4) 50%,
-    rgba(0, 0, 0, 0.12) 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    circle 350px at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.4) 50%,
-    rgba(0, 0, 0, 0.12) 100%
-  );
-}
-
-/* Inner Background Element for Continuous Animation */
-.home-mesh-bg-inner {
-  width: 100%;
-  height: 100%;
-  background-image: url('/images/mesh-bg.svg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  
-  // Continuous slow floating animation
-  animation: float-mesh 25s ease-in-out infinite;
-}
-
-@keyframes float-mesh {
-  0% { transform: scale(1.02) rotate(0deg); }
-  50% { transform: scale(1.05) rotate(1deg) translate(8px, -8px); }
-  100% { transform: scale(1.02) rotate(0deg); }
-}
-
-[data-theme="dark"] .home-mesh-bg-container {
-  opacity: 0.16; /* Faint white mesh lines over dark background */
-}
-
-[data-theme="light"] .home-mesh-bg-container {
-  opacity: 0.06; /* Soft gray/white lines over light background */
+.youtube-live-pill:hover {
+  transform: scale(1.04) translateY(-2px) !important;
+  box-shadow: 0 0 20px rgba(255, 48, 64, 0.4) !important;
+  border-color: rgba(255, 48, 64, 0.6) !important;
 }
 
 /* Image & Video Copy Protection CSS */
@@ -223,9 +186,9 @@ img, video, [data-media], .material-card {
 }
 
 .notification-card {
-  background: rgba(20, 15, 35, 0.65) !important;
-  backdrop-filter: blur(24px) !important;
-  -webkit-backdrop-filter: blur(24px) !important;
+  background: rgba(20, 15, 35, 0.78) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
   border-radius: var(--radius-l) !important;
@@ -240,10 +203,26 @@ img, video, [data-media], .material-card {
   --page-background: #0e0a1a !important;
 }
 
-[data-theme="dark"] body,
-[data-theme="dark"] .page-background {
+/* Fixed gradient via ::before instead of background-attachment: fixed so Gecko APZ scrolls smoothly */
+[data-theme="dark"] html {
+  background-color: #181030 !important;
+}
+
+[data-theme="dark"] body {
+  background: transparent !important;
+}
+
+[data-theme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: linear-gradient(135deg, #44176d 0%, #181030 100%);
+}
+
+[data-theme="dark"] .page-background:not(body) {
   background: linear-gradient(135deg, #44176d 0%, #181030 100%) !important;
-  background-attachment: fixed !important;
 }
 
 /* Home Links Grid */
@@ -271,10 +250,9 @@ img, video, [data-media], .material-card {
   justify-content: space-between;
   width: 100%;
   padding: 16px;
-  background: rgba(45, 25, 75, 0.4) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(145, 70, 255, 0.18) !important;
+  background: rgba(36, 20, 66, 0.72) !important;
+  border: 1px solid rgba(145, 70, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   border-radius: var(--radius-l) !important;
   text-decoration: none !important;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
@@ -282,18 +260,16 @@ img, video, [data-media], .material-card {
   &:hover {
     transform: translateY(-3px) !important;
     border-color: var(--brand-alpha-medium) !important;
-    box-shadow: 0 8px 24px rgba(145, 70, 255, 0.2) !important;
+    box-shadow: 0 8px 24px rgba(145, 70, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
   }
 }
 
 [data-theme="light"] .home-link-card {
-  background: rgba(240, 235, 250, 0.55) !important;
-  border: 1px solid rgba(120, 80, 200, 0.18) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  
+  background: rgba(240, 235, 250, 0.85) !important;
+  border: 1px solid rgba(120, 80, 200, 0.2) !important;
+
   &:hover {
-    box-shadow: 0 8px 24px rgba(120, 80, 200, 0.1) !important;
+    box-shadow: 0 8px 24px rgba(120, 80, 200, 0.12) !important;
   }
 }
 
@@ -317,53 +293,61 @@ img, video, [data-media], .material-card {
    Gallery Items & NEW Artwork Overlay
    ========================================================================== */
 
+.gallery-masonry-grid {
+  display: flex;
+  gap: var(--static-space-8, 8px);
+  align-items: flex-start;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+}
+
+.gallery-masonry-col {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--static-space-8, 8px);
+
+  @media (max-width: 768px) {
+    display: contents;
+  }
+}
+
 .gallery-card-wrapper {
   position: relative;
   width: 100%;
   display: block;
   border-radius: var(--radius-m, 12px);
 
-  // When enlarged, elevate card wrapper to maximum z-index
-  &:has(.cursor-zoom-out),
   &.is-enlarged {
     z-index: 99999 !important;
     position: relative !important;
   }
 
-  // Hover effect: badge moves with the card smoothly when not enlarged
-  &:hover:not(:has(.cursor-zoom-out)):not(.is-enlarged) {
+  &:hover:not(.is-enlarged) {
     .gallery-new-badge {
       transform: translateY(-6px);
     }
   }
 }
 
-// Elevate the parent MasonryGrid column of the enlarged image so it paints above all sibling columns and items
-.is-enlarged-column,
-div:has(> .gallery-card-wrapper.is-enlarged),
-div:has(> .gallery-card-wrapper:has(.cursor-zoom-out)) {
+.is-enlarged-column {
   z-index: 99999 !important;
   position: relative !important;
 }
 
-// When ANY image is enlarged on the page:
-// 1. Lock scrolling on both html and body so the view does not drift or clip
-// 2. Hide ALL badges across the gallery so none can ever overlap the enlarged artwork
-// 3. Lower header below the enlarged media overlay
-// 4. Disable pointer events and hover lifts on all other cards
 html.gallery-zoom-active,
-body.gallery-zoom-active,
-html:has(.cursor-zoom-out),
-body:has(.cursor-zoom-out) {
+body.gallery-zoom-active {
   overflow: hidden !important;
 
-  // Lower header below the enlarged media overlay (z-index 9/10)
   header,
   [as="header"] {
     z-index: 5 !important;
   }
 
-  // Completely hide ALL NEW badges across the page during zoom
   .gallery-new-badge {
     display: none !important;
     opacity: 0 !important;
@@ -371,8 +355,7 @@ body:has(.cursor-zoom-out) {
     pointer-events: none !important;
   }
 
-  // Disable pointer events and hover lifts on all non-enlarged cards
-  .gallery-card-wrapper:not(.is-enlarged):not(:has(.cursor-zoom-out)) {
+  .gallery-card-wrapper:not(.is-enlarged) {
     pointer-events: none !important;
     z-index: 0 !important;
 
@@ -401,11 +384,9 @@ body:has(.cursor-zoom-out) {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: #ffffff;
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.88) 0%, rgba(99, 102, 241, 0.88) 100%);
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.92) 0%, rgba(99, 102, 241, 0.92) 100%);
   border: 1px solid rgba(255, 255, 255, 0.35);
   box-shadow: 0 4px 14px rgba(124, 58, 237, 0.5), 0 0 18px rgba(168, 85, 247, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   animation: cosmic-badge-pulse 2.8s infinite ease-in-out;
 
@@ -420,10 +401,22 @@ body:has(.cursor-zoom-out) {
 @keyframes cosmic-badge-pulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.5), 0 0 18px rgba(168, 85, 247, 0.3);
+    opacity: 0.94;
   }
   50% {
     transform: scale(1.04);
-    box-shadow: 0 4px 18px rgba(124, 58, 237, 0.7), 0 0 24px rgba(168, 85, 247, 0.5);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .gallery-new-badge,
+  .notification-container,
+  .notification-container.closing {
+    animation: none !important;
   }
 }

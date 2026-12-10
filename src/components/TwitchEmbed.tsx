@@ -40,11 +40,12 @@ export const TwitchEmbed = () => {
     >
       <iframe
         src={embedUrl}
+        title="Twitch Live Stream"
+        loading="lazy"
         height="100%"
         width="100%"
         allowFullScreen
-        scrolling="no"
-        style={{ border: "none" }}
+        style={{ border: "none", overflow: "hidden" }}
       />
     </div>
   );

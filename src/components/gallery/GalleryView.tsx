@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useEffect } from "react";
-import { Media, MasonryGrid } from "@once-ui-system/core";
+import { Media } from "@once-ui-system/core";
 import { gallery } from "@/resources";
 import type { GalleryImage } from "@/types";
 
@@ -52,7 +52,7 @@ export default function GalleryView({ images }: GalleryViewProps) {
           wrapper.classList.add("is-enlarged");
           activeWrapper = wrapper;
 
-          const parentCol = wrapper.parentElement as HTMLElement | null;
+          const parentCol = wrapper.closest(".gallery-masonry-col") as HTMLElement | null;
           if (parentCol && parentCol !== activeColumn) {
             if (activeColumn) activeColumn.classList.remove("is-enlarged-column");
             parentCol.classList.add("is-enlarged-column");
@@ -99,37 +99,56 @@ export default function GalleryView({ images }: GalleryViewProps) {
     });
   }, [imageList]);
 
+  const columns = useMemo(() => {
+    const left: Array<{ image: GalleryImage; index: number }> = [];
+    const right: Array<{ image: GalleryImage; index: number }> = [];
+    sortedImages.forEach((image, index) => {
+      if (index % 2 === 0) {
+        left.push({ image, index });
+      } else {
+        right.push({ image, index });
+      }
+    });
+    return [left, right];
+  }, [sortedImages]);
+
   return (
     <div ref={containerRef} className="gallery-masonry-root" style={{ width: "100%" }}>
-      <MasonryGrid columns={2} s={{ columns: 1 }}>
-        {sortedImages.map((image, index) => {
-          const isNew = isRecentImage(image.createdAt, image.isNew);
-          const isGif = image.src.toLowerCase().endsWith(".gif");
+      <div className="gallery-masonry-grid">
+        {columns.map((colItems, colIdx) => (
+          <div key={colIdx === 0 ? "col-left" : "col-right"} className="gallery-masonry-col">
+            {colItems.map(({ image, index }) => {
+              const isNew = isRecentImage(image.createdAt, image.isNew);
+              const isGif = image.src.toLowerCase().endsWith(".gif");
 
-          return (
-            <div key={image.src || index} className="gallery-card-wrapper">
-              <Media
-                enlarge
-                priority={index < 4}
-                sizes="(max-width: 560px) 100vw, 50vw"
-                radius="m"
-                src={image.src}
-                alt={image.alt}
-                unoptimized={image.unoptimized ?? isGif}
-                className="material-card"
-              />
-              {isNew && (
-                <div className="gallery-new-badge" aria-label="New artwork">
-                  <span className="gallery-new-sparkle">✦</span>
-                  <span>NEW</span>
+              return (
+                <div
+                  key={image.src || index}
+                  className="gallery-card-wrapper"
+                  style={{ order: index }}
+                >
+                  <Media
+                    enlarge
+                    priority={index < 4}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    radius="m"
+                    src={image.src}
+                    alt={image.alt}
+                    unoptimized={image.unoptimized ?? isGif}
+                    className="material-card"
+                  />
+                  {isNew && (
+                    <div className="gallery-new-badge" aria-label="New artwork">
+                      <span className="gallery-new-sparkle">✦</span>
+                      <span>NEW</span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </MasonryGrid>
+              );
+            })}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
-
-

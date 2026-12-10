@@ -11,9 +11,41 @@ interface Particle {
   alpha: number;
   fadeSpeed: number;
   fadingIn: boolean;
-  type: 'orb' | 'star';
+  type: "orb" | "star";
   rotation: number;
   rotationSpeed: number;
+}
+
+const FRAME_INTERVAL = 1000 / 30; // ~30fps cuts compositor/backdrop redraws in half
+
+function createStarSprite(): HTMLCanvasElement {
+  const size = 64;
+  const offscreen = document.createElement("canvas");
+  offscreen.width = size;
+  offscreen.height = size;
+  const octx = offscreen.getContext("2d");
+  if (!octx) return offscreen;
+
+  const half = size / 2;
+  const r = half * 0.85;
+
+  octx.translate(half, half);
+  octx.beginPath();
+  octx.moveTo(0, -r);
+  octx.quadraticCurveTo(0, 0, r, 0);
+  octx.quadraticCurveTo(0, 0, 0, r);
+  octx.quadraticCurveTo(0, 0, -r, 0);
+  octx.quadraticCurveTo(0, 0, 0, -r);
+  octx.closePath();
+  octx.fillStyle = "#ffffff";
+  octx.fill();
+
+  octx.beginPath();
+  octx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+  octx.fillStyle = "#ffffff";
+  octx.fill();
+
+  return offscreen;
 }
 
 export const FloatingOrbs = () => {
@@ -23,12 +55,15 @@ export const FloatingOrbs = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const starSprite = createStarSprite();
+
+    let animationFrameId = 0;
     let particles: Particle[] = [];
-    const maxParticles = 65; // Slightly increased for a richer space feel
+    const maxParticles = window.innerWidth < 768 ? 32 : 55;
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
@@ -36,10 +71,8 @@ export const FloatingOrbs = () => {
     };
 
     const createParticle = (initRandomY = false): Particle => {
-      const type = Math.random() > 0.65 ? 'star' : 'orb'; // 35% stars, 65% orbs
-      const radius = type === 'star'
-        ? 2.5 + Math.random() * 4.5 // Star sizes
-        : 0.6 + Math.random() * 1.8; // Orb sizes
+      const type = Math.random() > 0.65 ? "star" : "orb";
+      const radius = type === "star" ? 2.5 + Math.random() * 4.5 : 0.6 + Math.random() * 1.8;
 
       return {
         x: Math.random() * canvas.width,
@@ -63,78 +96,97 @@ export const FloatingOrbs = () => {
       }
     };
 
-    const updateAndDrawParticles = () => {
+    const drawParticles = (dtFactor: number) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
 
-        // Apply motion
-        p.x += p.vx;
-        p.y += p.vy;
+        if (dtFactor > 0) {
+          p.x += p.vx * dtFactor;
+          p.y += p.vy * dtFactor;
 
-        // Pulse opacity (fade in/out)
-        if (p.fadingIn) {
-          p.alpha += p.fadeSpeed;
-          if (p.alpha >= 0.7) {
-            p.fadingIn = false;
-          }
-        } else {
-          p.alpha -= p.fadeSpeed;
-          if (p.alpha <= 0.02) {
-            p.fadingIn = true;
+          if (p.fadingIn) {
+            p.alpha += p.fadeSpeed * dtFactor;
+            if (p.alpha >= 0.7) {
+              p.alpha = 0.7;
+              p.fadingIn = false;
+            }
+          } else {
+            p.alpha -= p.fadeSpeed * dtFactor;
+            if (p.alpha <= 0.02) {
+              p.alpha = 0.02;
+              p.fadingIn = true;
+            }
           }
         }
 
-        // Draw particle based on its type
-        if (p.type === 'star') {
+        ctx.globalAlpha = p.alpha;
+
+        if (p.type === "star") {
+          const drawSize = p.radius * 2.35;
           ctx.save();
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rotation);
-          
-          ctx.beginPath();
-          ctx.moveTo(0, -p.radius);
-          ctx.quadraticCurveTo(0, 0, p.radius, 0);
-          ctx.quadraticCurveTo(0, 0, 0, p.radius);
-          ctx.quadraticCurveTo(0, 0, -p.radius, 0);
-          ctx.quadraticCurveTo(0, 0, 0, -p.radius);
-          ctx.closePath();
-          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
-          ctx.fill();
-          
-          // Draw a small central core glow
-          ctx.beginPath();
-          ctx.arc(0, 0, p.radius * 0.25, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(p.alpha * 1.3, 1)})`;
-          ctx.fill();
-          
+          ctx.drawImage(starSprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
           ctx.restore();
 
-          // Update rotation
-          p.rotation += p.rotationSpeed;
+          if (dtFactor > 0) {
+            p.rotation += p.rotationSpeed * dtFactor;
+          }
         } else {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
           ctx.fill();
         }
 
-        // Respawn if off-screen (top or side boundaries)
         if (p.y < -20 || p.x < -20 || p.x > canvas.width + 20) {
           particles[i] = createParticle(false);
         }
       }
 
-      animationFrameId = requestAnimationFrame(updateAndDrawParticles);
+      ctx.globalAlpha = 1;
     };
 
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", resizeCanvas, { passive: true });
     resizeCanvas();
     initParticles();
-    updateAndDrawParticles();
+
+    if (prefersReducedMotion) {
+      drawParticles(0);
+      return () => {
+        window.removeEventListener("resize", resizeCanvas);
+      };
+    }
+
+    let lastFrameTime = performance.now();
+
+    const loop = (now: number) => {
+      if (!document.hidden) {
+        const elapsed = now - lastFrameTime;
+        if (elapsed >= FRAME_INTERVAL) {
+          // Clamp dtFactor to avoid huge jumps when returning from background tab
+          const dtFactor = Math.min(elapsed / 16.667, 4);
+          lastFrameTime = now;
+          drawParticles(dtFactor);
+        }
+      }
+      animationFrameId = requestAnimationFrame(loop);
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        lastFrameTime = performance.now();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    animationFrameId = requestAnimationFrame(loop);
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);

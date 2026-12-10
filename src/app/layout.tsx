@@ -10,7 +10,6 @@ import {
   Flex,
   Meta,
   type opacity,
-  RevealFx,
   type SpacingToken,
 } from "@once-ui-system/core";
 import type { Viewport } from "next";
@@ -129,7 +128,14 @@ export default async function RootLayout({
           padding="0"
           horizontal="center"
         >
-          <RevealFx fill position="absolute">
+          <Flex
+            fill
+            position="fixed"
+            top="0"
+            left="0"
+            pointerEvents="none"
+            style={{ zIndex: -3, contain: "strict" }}
+          >
             <Background
               mask={{
                 x: effects.mask.x,
@@ -170,7 +176,7 @@ export default async function RootLayout({
                 color: effects.lines.color,
               }}
             />
-          </RevealFx>
+          </Flex>
           <FloatingOrbs />
           <Header />
           <Flex zIndex={0} fillWidth padding="l" horizontal="center" flex={1}>
