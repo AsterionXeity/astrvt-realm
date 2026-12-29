@@ -18,7 +18,7 @@ const person: Person = {
   name: "Asterion Voidcaller",
   role: "VTuber / Producer / Software Dev / Engineer",
   avatar: "/images/gallery/asterion-portrait-smile.png",
-  email: "asterion.astral.vt+biz@gmail.com",
+  email: "contact@asterionvt.dev",
   location: "Europe/Amsterdam", // Expecting the IANA time zone identifier, e.g., 'Europe/Vienna'
   languages: ["English", "Japanese"], // optional: Leave the array empty if you don't want to display languages
 };
