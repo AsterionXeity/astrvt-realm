@@ -9,6 +9,7 @@ export {
   blog,
   work,
   gallery,
+  homeProjects,
   homeLinks,
 } from "./content";
 

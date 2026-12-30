@@ -424,6 +424,16 @@ export interface HomeLink {
   color?: string;
 }
 
+const homeProjects: HomeLink[] = [
+  {
+    name: "Leyline",
+    displayLink: "leyline.asterionvt.dev",
+    link: "https://leyline.asterionvt.dev/",
+    icon: "rocket",
+    color: "#a78bfa",
+  },
+];
+
 const homeLinks: HomeLink[] = [
   {
     name: "GET MEDAL",
@@ -544,5 +554,6 @@ export {
   blog,
   work,
   gallery,
+  homeProjects,
   homeLinks,
 };

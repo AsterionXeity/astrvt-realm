@@ -13,7 +13,7 @@ import {
   Media,
   Icon,
 } from "@once-ui-system/core";
-import { home, about, person, baseURL, routes, homeLinks } from "@/resources";
+import { home, about, person, baseURL, routes, homeLinks, homeProjects } from "@/resources";
 import { SocialStatus, InteractiveMesh, FeaturedBadge, ScrollReveal } from "@/components";
 import { Analytics } from "@vercel/analytics/next";
 import { getTwitchLiveStatus, getLatestYouTubeVideoId, getYouTubeLiveStatus } from "@/lib/social";
@@ -222,18 +222,22 @@ export default async function Home() {
           <SocialStatus />
         </ScrollReveal>
 
-        <Column fillWidth gap="m">
+        {[
+          { title: "Projects", items: homeProjects },
+          { title: "Links", items: homeLinks },
+        ].map((section) => (
+        <Column key={section.title} fillWidth gap="m">
           <ScrollReveal translateY="8" fillWidth>
             <Column gap="xs" fillWidth>
               <Heading variant="display-strong-xs" onBackground="neutral-strong">
-                Links
+                {section.title}
               </Heading>
               <Line />
             </Column>
           </ScrollReveal>
 
           <div className="home-links-grid">
-            {homeLinks.map((link, index) => (
+            {section.items.map((link) => (
               <ScrollReveal key={link.name} translateY="12" fillWidth>
                 <SmartLink href={link.link} className="home-link-card">
                   <div className="home-link-card-left">
@@ -265,6 +269,7 @@ export default async function Home() {
             ))}
           </div>
         </Column>
+        ))}
       </Column>
     </>
   );
